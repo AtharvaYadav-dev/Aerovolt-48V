@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MonitorPlay, Moon, ShieldCheck, Sun, Wind } from 'lucide-react';
+import {
+  ChevronUp,
+  MonitorPlay,
+  Moon,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sun,
+  Wind,
+  X,
+} from 'lucide-react';
 import {
   createInitialPhysicsState,
   stepPhysics,
@@ -51,6 +60,7 @@ export function App() {
   const [showAnnotations, setShowAnnotations] = useState(true);
   const [showEnvironment, setShowEnvironment] = useState(true);
   const [demoMode, setDemoMode] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const gustClockRef = useRef({ active: false, elapsed: 0, duration: 5.5 });
 
@@ -168,28 +178,28 @@ export function App() {
 
   return (
     <div
-      className={`flex h-screen w-screen flex-col overflow-hidden ${
+      className={`flex h-dvh w-screen flex-col overflow-hidden ${
         isDark ? 'bg-[#070f21] text-slate-100' : 'bg-[#dce6f2] text-slate-900'
       }`}
     >
-      {/* Top Glassmorphism Executive Header Bar */}
+      {/* Responsive Glassmorphism Executive Header Bar */}
       <header
-        className={`relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2 backdrop-blur-md ${
+        className={`relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 backdrop-blur-md sm:px-4 sm:py-2 ${
           isDark
             ? 'border-cyan-500/20 bg-slate-950/85 text-slate-100'
             : 'border-slate-300/90 bg-white/85 text-slate-900'
         }`}
       >
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/40 bg-cyan-500/15 shadow-[0_0_16px_rgba(34,211,238,0.22)]">
-            <Wind className="h-4 w-4 text-cyan-400" />
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-cyan-400/40 bg-cyan-500/15 shadow-[0_0_16px_rgba(34,211,238,0.22)] sm:h-8 sm:w-8">
+            <Wind className="h-3.5 w-3.5 text-cyan-400 sm:h-4 sm:w-4" />
           </div>
-          <div>
-            <h1 className="text-sm font-bold tracking-tight sm:text-base">
+          <div className="min-w-0">
+            <h1 className="truncate text-xs font-bold tracking-tight sm:text-sm md:text-base">
               AeroVolt-48V: Self-Regulating Wind Turbine &amp; Hybrid Bus Digital Twin
             </h1>
             <div
-              className={`mt-1 inline-flex flex-wrap items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md ${
+              className={`mt-0.5 inline-flex max-w-full flex-wrap items-center gap-1 rounded-full border px-2 py-0.5 text-[9.5px] font-medium backdrop-blur-md sm:mt-1 sm:gap-1.5 sm:px-2.5 sm:text-[11px] ${
                 isDark
                   ? 'border-cyan-400/25 bg-slate-900/75 text-slate-300'
                   : 'border-slate-300/90 bg-white/85 text-slate-700'
@@ -208,7 +218,7 @@ export function App() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <div
             className={`hidden xl:flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-wider transition-all ${
               demoMode
@@ -225,20 +235,23 @@ export function App() {
           <button
             type="button"
             onClick={() => setLightingMode((m) => (m === 'dark' ? 'light' : 'dark'))}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition-all sm:px-2.5 sm:py-1.5 sm:text-xs ${
               isDark
                 ? 'border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-cyan-400/50'
                 : 'border-amber-400/60 bg-amber-50 text-amber-900 hover:bg-amber-100'
             }`}
           >
             {isDark ? <Moon className="h-3.5 w-3.5 text-cyan-400" /> : <Sun className="h-3.5 w-3.5 text-amber-500" />}
-            {isDark ? 'Dark Engineering Lab' : 'Daylight CAD Studio'}
+            <span className="hidden sm:inline">
+              {isDark ? 'Dark Engineering Lab' : 'Daylight CAD Studio'}
+            </span>
+            <span className="sm:hidden">{isDark ? 'Dark Lab' : 'Daylight'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setDemoMode((d) => !d)}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition-all sm:px-2.5 sm:py-1.5 sm:text-xs ${
               demoMode
                 ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200 shadow-[0_0_14px_rgba(16,185,129,0.25)]'
                 : isDark
@@ -247,15 +260,18 @@ export function App() {
             }`}
           >
             <MonitorPlay className="h-3.5 w-3.5" />
-            {demoMode ? 'Demo Mode: ON' : 'Presentation Mode'}
+            <span className="hidden sm:inline">{demoMode ? 'Demo Mode: ON' : 'Presentation Mode'}</span>
+            <span className="sm:hidden">{demoMode ? 'Demo' : 'Present'}</span>
           </button>
         </div>
       </header>
 
-      {/* Main Split Workspace: Left 65% Dead-Centered 3D Viewport + Floating Bottom HUD | Right 35% Glass Telemetry */}
+      {/* Main Split Workspace:
+          - Desktop (lg+): Left 65% Centered 3D Viewport | Right 35% Glass Telemetry Sidebar
+          - Tablet & Mobile (< lg): Full-screen 3D Viewport (80-88%) + Collapsible Slide-Up Drawer */}
       <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
-        {/* Left/Center 65%: 3D Canvas Stage so (0, 2.2, 0) is exact visual center */}
-        <div className="relative min-h-[380px] flex-1 lg:h-full lg:w-[65%]">
+        {/* 3D Canvas Stage */}
+        <div className="relative h-full w-full flex-1 lg:w-[65%]">
           <Viewport3D
             physicsRef={physicsRef}
             inputsRef={inputsRef}
@@ -273,20 +289,44 @@ export function App() {
             onToggleEnvironment={() => setShowEnvironment((e) => !e)}
           />
 
-          {/* Bottom-Left Floating Attribution Watermark + Interactive 48V Bus Schematic */}
-          <div className="pointer-events-none absolute right-3 bottom-3 left-3 z-10 flex flex-col gap-2">
-            <div
-              className={`pointer-events-none self-start rounded-lg border px-2.5 py-1.5 font-mono text-[9.5px] leading-relaxed tracking-wider backdrop-blur-sm select-none ${
-                isDark
-                  ? 'border-slate-700/60 bg-slate-950/60 text-slate-200/85'
-                  : 'border-slate-400/60 bg-white/70 text-slate-800/90'
-              }`}
-            >
-              <div>CONCEPT ORIGINATOR: METODI METODIEV (AEROTHERM R&amp;D)</div>
-              <div>SIMULATION &amp; DIGITAL TWIN DEVELOPER: ATHARVA YADAV</div>
-              <div className={isDark ? 'text-cyan-300/90' : 'text-sky-700'}>
-                STATUS: R&amp;D KINEMATICS &amp; 48V BUS PREVIEW
+          {/* Bottom Floating HUD Dock:
+              Mobile/Tablet Controls & Telemetry Trigger + Attribution Stamp + Scrollable 48V Bus Strip */}
+          <div className="pointer-events-none absolute right-2 bottom-2 left-2 z-10 flex flex-col gap-1.5 sm:right-3 sm:bottom-3 sm:left-3 sm:gap-2">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              {/* Compact Attribution Watermark */}
+              <div
+                className={`pointer-events-none self-start rounded-lg border px-2 py-1 font-mono text-[8px] leading-snug tracking-wider backdrop-blur-sm select-none sm:px-2.5 sm:py-1.5 sm:text-[9.5px] sm:leading-relaxed ${
+                  isDark
+                    ? 'border-slate-700/60 bg-slate-950/60 text-slate-200/85'
+                    : 'border-slate-400/60 bg-white/75 text-slate-800/90'
+                }`}
+              >
+                <div>CONCEPT ORIGINATOR: METODI METODIEV (AEROTHERM R&amp;D)</div>
+                <div>SIMULATION &amp; DIGITAL TWIN DEVELOPER: ATHARVA YADAV</div>
+                <div className={isDark ? 'text-cyan-300/90' : 'text-sky-700'}>
+                  STATUS: R&amp;D KINEMATICS &amp; 48V BUS PREVIEW
+                </div>
               </div>
+
+              {/* Tablet & Mobile (< lg) Prominent Collapsible Drawer Trigger */}
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(true)}
+                className={`pointer-events-auto flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold backdrop-blur-md shadow-xl transition-all active:scale-95 lg:hidden ${
+                  telemetry.dumpLoadActive
+                    ? 'border-amber-400/75 bg-amber-500/25 text-amber-100 shadow-[0_0_18px_rgba(245,158,11,0.35)]'
+                    : isDark
+                      ? 'border-cyan-400/50 bg-slate-950/85 text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.22)]'
+                      : 'border-sky-500/60 bg-white/90 text-sky-900 shadow-lg'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-cyan-400" />
+                <span>Controls &amp; Telemetry</span>
+                <span className="rounded-md bg-slate-900/60 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-cyan-300">
+                  {telemetry.rotorRpm.toFixed(0)} RPM · {telemetry.effectiveWindMs.toFixed(1)} m/s
+                </span>
+                <ChevronUp className="h-3.5 w-3.5" />
+              </button>
             </div>
 
             <div className="pointer-events-auto w-full">
@@ -295,9 +335,9 @@ export function App() {
           </div>
         </div>
 
-        {/* Right 35%: Glassmorphism Executive Telemetry & Control Sidebar */}
+        {/* Desktop (lg+): Right 35% Glassmorphism Executive Telemetry Sidebar */}
         <div
-          className={`min-h-0 w-full p-2.5 lg:h-full lg:w-[35%] ${
+          className={`hidden min-h-0 lg:block lg:h-full lg:w-[35%] lg:p-2.5 ${
             isDark ? 'bg-slate-950/50' : 'bg-slate-200/60'
           }`}
         >
@@ -309,6 +349,60 @@ export function App() {
             onUpdateInputs={handleUpdateInputs}
             onTriggerGust={handleTriggerGust}
           />
+        </div>
+
+        {/* Tablet & Mobile (< lg): Collapsible Slide-Up Bottom Drawer */}
+        {mobileDrawerOpen && (
+          <div
+            className="fixed inset-0 z-30 bg-slate-950/45 backdrop-blur-[2px] lg:hidden"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+        )}
+        <div
+          className={`fixed inset-x-0 bottom-0 z-40 flex max-h-[78dvh] flex-col rounded-t-2xl border-t backdrop-blur-xl shadow-2xl transition-transform duration-300 ease-out lg:hidden ${
+            mobileDrawerOpen ? 'translate-y-0' : 'translate-y-full pointer-events-none'
+          } ${
+            isDark
+              ? 'border-cyan-500/30 bg-slate-950/92 text-slate-100'
+              : 'border-slate-300 bg-white/95 text-slate-900'
+          }`}
+        >
+          {/* Drawer Handle & Header */}
+          <div className="flex shrink-0 items-center justify-between border-b border-slate-800/40 px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-8 rounded-full bg-slate-500/50" />
+              <span className="text-xs font-bold tracking-wider uppercase">
+                Controls &amp; Telemetry
+              </span>
+              <span className="font-mono text-[11px] text-cyan-400 tabular-nums">
+                {telemetry.rotorRpm.toFixed(0)} RPM · {telemetry.pitchDeg.toFixed(1)}°
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(false)}
+              className={`flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium ${
+                isDark
+                  ? 'border-slate-700 bg-slate-900 text-slate-300 hover:text-white'
+                  : 'border-slate-300 bg-slate-100 text-slate-700'
+              }`}
+              aria-label="Close Controls and Telemetry Drawer"
+            >
+              <X className="h-3.5 w-3.5" />
+              Close
+            </button>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            <TelemetrySidebar
+              inputs={inputs}
+              telemetry={telemetry}
+              history={history}
+              lightingMode={lightingMode}
+              onUpdateInputs={handleUpdateInputs}
+              onTriggerGust={handleTriggerGust}
+            />
+          </div>
         </div>
       </div>
     </div>

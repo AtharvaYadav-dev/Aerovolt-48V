@@ -53,18 +53,44 @@ function CameraRig({
   preset: CameraPreset;
   presetVersion: number;
 }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const animatingRef = useRef(false);
   const goalPos = useRef(new THREE.Vector3(...CAMERA_PRESETS[preset].pos));
   const goalTarget = useRef(new THREE.Vector3(...CAMERA_PRESETS[preset].target));
+  const basePos = useRef(new THREE.Vector3(...CAMERA_PRESETS[preset].pos));
+
+  const aspect = size.width / Math.max(1, size.height);
+
+  // Dynamically widen FOV and pull back slightly on portrait/mobile aspect ratios
+  useEffect(() => {
+    const persp = camera as THREE.PerspectiveCamera;
+    if ('fov' in persp) {
+      const targetFov = aspect < 1 ? Math.min(60, 42 + (1 - aspect) * 28) : 42;
+      if (Math.abs(persp.fov - targetFov) > 0.1) {
+        persp.fov = targetFov;
+        persp.updateProjectionMatrix();
+      }
+    }
+  }, [aspect, camera]);
 
   useEffect(() => {
     const cfg = CAMERA_PRESETS[preset];
-    goalPos.current.set(...cfg.pos);
+    basePos.current.set(...cfg.pos);
     goalTarget.current.set(...cfg.target);
+
+    if (aspect < 1) {
+      const distScale = preset === 'full' ? 1 + (1 - aspect) * 0.72 : 1 + (1 - aspect) * 0.35;
+      goalPos.current
+        .copy(basePos.current)
+        .sub(goalTarget.current)
+        .multiplyScalar(distScale)
+        .add(goalTarget.current);
+    } else {
+      goalPos.current.copy(basePos.current);
+    }
     animatingRef.current = true;
-  }, [preset, presetVersion]);
+  }, [preset, presetVersion, aspect]);
 
   useFrame((_, delta) => {
     if (!animatingRef.current || !controlsRef.current) return;
@@ -91,6 +117,10 @@ function CameraRig({
       enableZoom
       enableRotate
       zoomToCursor
+      touches={{
+        ONE: THREE.TOUCH.ROTATE,
+        TWO: THREE.TOUCH.DOLLY_PAN,
+      }}
       minDistance={1.2}
       maxDistance={25}
       maxPolarAngle={Math.PI * 0.495}
@@ -171,10 +201,11 @@ export function Viewport3D({
   const isDark = lightingMode === 'dark';
 
   return (
-    <div className="relative h-full w-full select-none overflow-hidden">
+    <div className="relative h-full w-full touch-none select-none overflow-hidden">
       <Canvas
         shadows
         dpr={[1, 2]}
+        style={{ touchAction: 'none' }}
         camera={{ position: CAMERA_PRESETS.full.pos, fov: 42, near: 0.05, far: 90 }}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       >
@@ -268,10 +299,10 @@ export function Viewport3D({
         <CameraRig preset={cameraPreset} presetVersion={presetVersion} />
       </Canvas>
 
-      {/* Top-Left Floating Glassmorphism Camera & Scene Toolbar */}
-      <div className="pointer-events-auto absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1.5">
+      {/* Top-Left Horizontally Scrollable Camera & Scene Toolbar */}
+      <div className="pointer-events-auto no-scrollbar absolute top-2.5 right-2.5 left-2.5 z-10 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:top-3 sm:right-3 sm:left-3">
         <div
-          className={`flex flex-wrap items-center gap-1 rounded-xl border p-1 backdrop-blur-md shadow-lg ${
+          className={`flex shrink-0 flex-nowrap items-center gap-1 rounded-xl border p-1 backdrop-blur-md shadow-lg ${
             isDark
               ? 'border-cyan-500/25 bg-slate-950/75'
               : 'border-slate-300/90 bg-white/85'
@@ -279,9 +310,9 @@ export function Viewport3D({
         >
           {(
             [
-              { id: 'full', label: 'Full Turbine View' },
-              { id: 'cutaway', label: 'Hub Mechanism Cutaway' },
-              { id: 'exploded', label: 'Exploded Linkage View' },
+              { id: 'full', label: 'Full Turbine', fullLabel: 'Full Turbine View' },
+              { id: 'cutaway', label: 'Hub Cutaway', fullLabel: 'Hub Mechanism Cutaway' },
+              { id: 'exploded', label: 'Exploded View', fullLabel: 'Exploded Linkage View' },
             ] as const
           ).map((btn) => {
             const active = cameraPreset === btn.id;
@@ -290,7 +321,7 @@ export function Viewport3D({
                 key={btn.id}
                 type="button"
                 onClick={() => onSelectPreset(btn.id)}
-                className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
+                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition-all sm:px-2.5 sm:py-1.5 sm:text-xs ${
                   active
                     ? isDark
                       ? 'bg-cyan-500/25 text-cyan-200 ring-1 ring-cyan-400/60 shadow-[0_0_12px_rgba(34,211,238,0.25)]'
@@ -300,7 +331,8 @@ export function Viewport3D({
                       : 'text-slate-700 hover:bg-slate-200/80'
                 }`}
               >
-                {btn.label}
+                <span className="sm:hidden">{btn.label}</span>
+                <span className="hidden sm:inline">{btn.fullLabel}</span>
               </button>
             );
           })}
@@ -309,13 +341,13 @@ export function Viewport3D({
             type="button"
             onClick={onResetCenterView}
             title="Reset Center View (Shortcut: R)"
-            className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
+            className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition-all sm:px-2.5 sm:py-1.5 sm:text-xs ${
               isDark
                 ? 'border border-slate-700/70 bg-slate-900/80 text-cyan-300 hover:bg-slate-800 hover:text-white'
                 : 'border border-slate-300 bg-slate-100 text-sky-700 hover:bg-slate-200'
             }`}
           >
-            Reset Center View (R)
+            Reset (R)
           </button>
         </div>
 
@@ -323,7 +355,7 @@ export function Viewport3D({
         <button
           type="button"
           onClick={onToggleEnvironment}
-          className={`cursor-pointer rounded-xl border px-2.5 py-2 text-xs font-semibold backdrop-blur-md transition-all shadow-lg ${
+          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold backdrop-blur-md transition-all shadow-lg sm:py-2 sm:text-xs ${
             showEnvironment
               ? isDark
                 ? 'border-sky-400/60 bg-sky-500/20 text-sky-200 shadow-[0_0_14px_rgba(56,189,248,0.22)]'
@@ -333,14 +365,14 @@ export function Viewport3D({
                 : 'border-slate-300/90 bg-white/85 text-slate-700'
           }`}
         >
-          3D Environment: {showEnvironment ? 'ON' : 'OFF'}
+          3D Env: {showEnvironment ? 'ON' : 'OFF'}
         </button>
 
         {/* Stress / Aero Load Heatmap Toggle */}
         <button
           type="button"
           onClick={onToggleHeatmap}
-          className={`cursor-pointer rounded-xl border px-2.5 py-2 text-xs font-semibold backdrop-blur-md transition-all shadow-lg ${
+          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold backdrop-blur-md transition-all shadow-lg sm:py-2 sm:text-xs ${
             stressHeatmap
               ? 'border-rose-400/70 bg-gradient-to-r from-amber-500/25 to-rose-500/25 text-rose-200 shadow-[0_0_16px_rgba(244,63,94,0.28)]'
               : isDark
@@ -348,14 +380,14 @@ export function Viewport3D({
                 : 'border-slate-300/90 bg-white/85 text-slate-700 hover:border-amber-500/60'
           }`}
         >
-          {stressHeatmap ? 'FEA Stress: ON' : 'FEA Stress Heatmap'}
+          {stressHeatmap ? 'FEA Stress: ON' : 'FEA Heatmap'}
         </button>
 
         {/* 3D Annotations Toggle */}
         <button
           type="button"
           onClick={onToggleAnnotations}
-          className={`cursor-pointer rounded-xl border px-2.5 py-2 text-xs font-medium backdrop-blur-md transition-all shadow-lg ${
+          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-[11px] font-medium backdrop-blur-md transition-all shadow-lg sm:py-2 sm:text-xs ${
             showAnnotations
               ? isDark
                 ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'

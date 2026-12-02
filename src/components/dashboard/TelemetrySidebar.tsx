@@ -244,8 +244,8 @@ export function TelemetrySidebar({
       </section>
 
       {/* Live KPI Telemetry Cards */}
-      <section className="grid grid-cols-2 gap-2">
-        <div className={`col-span-2 rounded-2xl border p-2.5 ${glassCard}`}>
+      <section className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+        <div className={`col-span-2 rounded-2xl border p-2.5 sm:col-span-4 lg:col-span-2 ${glassCard}`}>
           <div className="flex items-baseline justify-between">
             <span className="text-[11px] font-medium tracking-wider uppercase opacity-75">
               Rotor Speed &amp; Overspeed Guard
@@ -419,7 +419,7 @@ export function TelemetrySidebar({
           )}
         </div>
 
-        <div className="min-h-[150px] w-full flex-1">
+        <div className="h-[175px] w-full sm:h-[195px] lg:h-auto lg:min-h-[155px] lg:flex-1">
           {chartTab === 'live' ? (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={history} margin={{ top: 4, right: 2, left: -20, bottom: 0 }}>

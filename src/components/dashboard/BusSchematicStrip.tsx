@@ -173,13 +173,13 @@ export function BusSchematicStrip({ telemetry, lightingMode }: BusSchematicStrip
 
       {/* Main Glassmorphism Schematic Strip */}
       <div
-        className={`flex w-full items-center justify-between gap-2 overflow-x-auto rounded-2xl border px-3.5 py-2.5 backdrop-blur-md shadow-2xl ${
+        className={`no-scrollbar flex w-full items-center justify-between gap-2 overflow-x-auto rounded-xl sm:rounded-2xl border px-2.5 py-2 sm:px-3.5 sm:py-2.5 backdrop-blur-md shadow-2xl ${
           isDark
             ? 'border-cyan-500/20 bg-slate-950/75 text-slate-100'
             : 'border-slate-300/80 bg-white/80 text-slate-900'
         }`}
       >
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           {/* Wind Rotor */}
           <button
             type="button"
@@ -277,7 +277,7 @@ export function BusSchematicStrip({ telemetry, lightingMode }: BusSchematicStrip
         </div>
 
         {/* Right Branch: Battery & Dump Load */}
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <PulseConnector
             watts={batteryCharging ? Math.abs(telemetry.netBusCurrentA * telemetry.busVoltageV) : 0}
             color="emerald"
